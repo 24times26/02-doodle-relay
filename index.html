@@ -2,23 +2,559 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
 <title>Doodle Relay · Tür 2</title>
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f172a; color: #e2e8f0;
-         font-family: system-ui, -apple-system, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
-  .logo { font-size: 72px; }
-  h1 { margin: 8px 0; }
-  p { max-width: 32rem; line-height: 1.5; color: #94a3b8; }
-  a { color: #fbbf24; }
+:root{
+  --bg:#0f172a; --card:#1e293b; --card2:#273449; --line:#334155;
+  --text:#e2e8f0; --muted:#94a3b8; --accent:#fbbf24; --accent-ink:#111827;
+  --danger:#f87171; --ok:#34d399;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0;}
+body{
+  min-height:100vh; background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  display:flex; justify-content:center; touch-action:manipulation;
+}
+#app{width:100%; max-width:520px; padding:20px 16px calc(24px + env(safe-area-inset-bottom));}
+.logo{font-size:56px; text-align:center;}
+h1{text-align:center; margin:6px 0 4px; font-size:30px;}
+h2{margin:14px 0 8px; font-size:21px;}
+p{margin:8px 0; line-height:1.5;}
+.lead{text-align:center; color:var(--muted);}
+.rules{margin:14px auto 18px; padding-left:20px; max-width:26rem; color:var(--muted); line-height:1.7;}
+.center-screen{text-align:center; padding-top:10vh;}
+.big{font-size:22px;}
+.muted{color:var(--muted);}
+.small{font-size:13px; text-align:center;}
+.hint{min-height:1.2em; color:var(--danger); text-align:center; margin:8px 0 0; font-size:14px;}
+.btn{display:block; width:100%; border:none; border-radius:14px; padding:15px 18px; font-size:17px; font-weight:600; cursor:pointer; margin:10px 0;}
+.btn.primary{background:var(--accent); color:var(--accent-ink);}
+.btn.primary:active{background:#f59e0b;}
+.btn.ghost{background:transparent; color:var(--text); border:1px solid var(--line);}
+.big-btn{font-size:18px; padding:17px 18px;}
+.count-row{display:flex; gap:8px; justify-content:center; margin:10px 0 14px; flex-wrap:wrap;}
+.count-row button{width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:17px; font-weight:700;}
+.count-row button.active{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+.field{display:block; margin:10px 0;}
+input[type=text], textarea{width:100%; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:12px; padding:13px 14px; font-size:17px; font-family:inherit;}
+textarea{resize:vertical; min-height:84px;}
+.section-label{color:var(--muted); font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; margin:18px 0 4px;}
+.topbar{display:flex; justify-content:space-between; color:var(--muted); font-size:14px; font-weight:600; margin-top:4px;}
+.timer{height:8px; background:var(--card); border:1px solid var(--line); border-radius:99px; overflow:hidden; margin:12px 0 4px;}
+#timer-fill{height:100%; width:100%; background:var(--ok); transition:width 1s linear;}
+.timer.low #timer-fill{background:var(--danger);}
+.timer-row{display:flex; justify-content:space-between; font-size:14px; color:var(--muted); margin-bottom:6px;}
+#timer-text{font-weight:700; color:var(--text);}
+.card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:12px 0;}
+.card-label{color:var(--muted); font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px;}
+.card img{width:100%; border-radius:10px; display:block; background:#fff;}
+.quote{font-size:18px; line-height:1.5; margin:4px 0; word-break:break-word;}
+.prev{background:var(--card2);}
+.toolbar{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:10px 0;}
+.swatch{width:44px; height:44px; border-radius:50%; border:3px solid transparent; cursor:pointer; padding:0;}
+.swatch.active{border-color:var(--accent);}
+.tool-btn{min-height:44px; padding:0 14px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:15px; font-weight:600;}
+.tool-btn.active{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+.canvas-wrap{background:#fff; border-radius:14px; overflow:hidden; border:1px solid var(--line); margin:10px 0;}
+canvas{display:block; width:100%; height:auto; touch-action:none; user-select:none; -webkit-user-select:none;}
+.sep{border:none; border-top:1px solid var(--line); margin:18px 0;}
+.compare .quote{margin:2px 0 12px;}
+.chain{margin:14px 0 18px;}
+.error-card{background:#450a0a; border:1px solid var(--danger); color:#fecaca; border-radius:14px; padding:14px; margin:12px 0;}
 </style>
 </head>
 <body>
-<main>
-  <div class="logo">✏️</div>
-  <h1>Doodle Relay</h1>
-  <p>Satz, Zeichnung, Satz: Das Handy wandert im Kreis, am Ende kommt die ganze Kette raus.</p>
-  <p>Tür 2 öffnet am 2. Dezember. · <a href="https://github.com/24times26/mng-overview">24times26</a></p>
-</main>
+<main id="app"></main>
+<script>
+(function(){
+'use strict';
+
+var LS_KEY = 'doodle-relay-v1';
+var TURN_SECONDS = 60;
+var CANVAS_W = 1200;
+var CANVAS_H = 900;
+var COLORS = [
+  {name:'Schwarz', value:'#1f2937'},
+  {name:'Rot', value:'#e11d48'},
+  {name:'Blau', value:'#2563eb'}
+];
+
+var app = document.getElementById('app');
+var state = null;
+var screen = 'start';
+var draft = {count: 4, names: []};
+var timerId = null;
+var timerLeft = TURN_SECONDS;
+var canvas = null;
+var ctx = null;
+var strokes = [];
+var currentStroke = null;
+var tool = {color: COLORS[0].value, erase: false};
+var storageOK = true;
+
+try{
+  var probe = '__doodle_relay_probe__';
+  localStorage.setItem(probe, '1');
+  localStorage.removeItem(probe);
+}catch(e){
+  storageOK = false;
+}
+
+function $(sel){ return document.querySelector(sel); }
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+function save(){
+  if(!storageOK || !state) return;
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+  }catch(e){
+    storageOK = false;
+  }
+}
+
+function clearSave(){
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+}
+
+function load(){
+  if(!storageOK) return null;
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return null;
+    return sanitize(JSON.parse(raw));
+  }catch(e){
+    return null;
+  }
+}
+
+function sanitize(s){
+  if(!s || !Array.isArray(s.players)) return null;
+  if(s.players.length < 3 || s.players.length > 8) return null;
+  if(!Array.isArray(s.steps)) return null;
+  var idx = Number(s.index);
+  if(!isFinite(idx) || idx < 0 || idx > s.players.length) return null;
+  if(s.steps.length !== idx) return null;
+  for(var i = 0; i < s.steps.length; i++){
+    var st = s.steps[i];
+    if(!st || (st.type !== 'text' && st.type !== 'draw')) return null;
+    if(typeof st.value !== 'string') return null;
+    if((i % 2 === 0) !== (st.type === 'text')) return null;
+  }
+  return s;
+}
+
+function isTextStep(i){ return i % 2 === 0; }
+
+function stopTimer(){
+  if(timerId){ clearInterval(timerId); timerId = null; }
+}
+
+function updateTimerUI(){
+  var t = $('#timer-text');
+  if(t) t.textContent = timerLeft + ' s';
+  var bar = $('#timer-fill');
+  if(bar) bar.style.width = Math.max(0, timerLeft / TURN_SECONDS * 100) + '%';
+  var wrap = $('#timer');
+  if(wrap) wrap.classList.toggle('low', timerLeft <= 10);
+}
+
+function startTimer(){
+  stopTimer();
+  timerLeft = TURN_SECONDS;
+  updateTimerUI();
+  timerId = setInterval(function(){
+    timerLeft--;
+    updateTimerUI();
+    if(timerLeft <= 0){
+      stopTimer();
+      autoSubmit();
+    }
+  }, 1000);
+}
+
+function flashHint(msg){
+  var h = $('#hint');
+  if(h) h.textContent = msg;
+}
+
+function renderStart(){
+  screen = 'start';
+  stopTimer();
+  var saved = load();
+  var html = '';
+  html += '<div class="logo">✏️</div>';
+  html += '<h1>Doodle Relay</h1>';
+  html += '<p class="lead">Satz, Zeichnung, Satz: Das Handy wandert im Kreis – am Ende kommt die ganze Kette raus.</p>';
+  html += '<ul class="rules">';
+  html += '<li>3–8 Personen spielen auf <strong>einem</strong> Handy.</li>';
+  html += '<li>Zug 1: Satz tippen. Danach wird abwechselnd gezeichnet und beschrieben.</li>';
+  html += '<li>Jede Person sieht immer nur den <strong>letzten Schritt</strong>.</li>';
+  html += '<li>⏱ 60 Sekunden pro Zug.</li>';
+  html += '</ul>';
+
+  if(saved){
+    if(saved.index < saved.players.length){
+      html += '<button class="btn primary" id="btn-resume">▶ Spiel fortsetzen (' + saved.players.length + ' Spieler, Zug ' + (saved.index + 1) + ')</button>';
+    }else{
+      html += '<button class="btn primary" id="btn-last">👀 Letzte Auflösung ansehen</button>';
+    }
+    html += '<button class="btn ghost" id="btn-new">🗑 Neues Spiel (gespeichertes löschen)</button>';
+    html += '<hr class="sep">';
+  }
+
+  html += '<div class="section-label">Anzahl Spieler</div>';
+  html += '<div class="count-row">';
+  for(var n = 3; n <= 8; n++){
+    html += '<button type="button" data-n="' + n + '"' + (draft.count === n ? ' class="active"' : '') + '>' + n + '</button>';
+  }
+  html += '</div>';
+  html += '<div class="section-label">Namen</div>';
+  for(var i = 0; i < draft.count; i++){
+    html += '<label class="field"><input type="text" class="name-input" data-i="' + i + '" maxlength="20" autocomplete="off" placeholder="Name ' + (i + 1) + '" value="' + (draft.names[i] ? esc(draft.names[i]) : '') + '"></label>';
+  }
+  html += '<p class="hint" id="hint"></p>';
+  html += '<button class="btn primary big-btn" id="btn-start">▶ Spiel starten</button>';
+  if(!storageOK){
+    html += '<p class="hint">Hinweis: Speichern auf diesem Gerät nicht möglich (z. B. Privatmodus). Das Spiel läuft trotzdem – bei Neuladen der Seite ist es aber weg.</p>';
+  }
+  html += '<p class="muted small">Alle Daten bleiben lokal auf diesem Gerät (localStorage). Kein Login, kein Server.</p>';
+  app.innerHTML = html;
+
+  Array.prototype.forEach.call(document.querySelectorAll('.count-row button'), function(b){
+    b.addEventListener('click', function(){
+      draft.count = Number(b.getAttribute('data-n'));
+      renderStart();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.name-input'), function(inp){
+    inp.addEventListener('input', function(){
+      draft.names[Number(inp.getAttribute('data-i'))] = inp.value;
+    });
+  });
+  $('#btn-start').addEventListener('click', function(){
+    var names = [];
+    var inputs = document.querySelectorAll('.name-input');
+    for(var k = 0; k < inputs.length; k++){
+      names.push(inputs[k].value.trim());
+    }
+    if(names.some(function(nm){ return nm === ''; })){
+      flashHint('Bitte alle Namen ausfüllen.');
+      return;
+    }
+    state = {players: names, steps: [], index: 0};
+    save();
+    renderPass();
+  });
+  var rb = $('#btn-resume');
+  if(rb){
+    rb.addEventListener('click', function(){
+      state = saved;
+      renderPass();
+    });
+  }
+  var bl = $('#btn-last');
+  if(bl){
+    bl.addEventListener('click', function(){
+      state = saved;
+      renderReveal();
+    });
+  }
+  var bn = $('#btn-new');
+  if(bn){
+    bn.addEventListener('click', function(){
+      clearSave();
+      state = null;
+      renderStart();
+    });
+  }
+}
+
+function renderPass(){
+  screen = 'pass';
+  stopTimer();
+  var idx = state.index;
+  var name = state.players[idx];
+  var html = '';
+  html += '<div class="center-screen">';
+  html += '<div class="logo">📱</div>';
+  html += '<h2>Handy weitergeben</h2>';
+  html += '<p class="big"><strong>' + esc(name) + '</strong>, du bist dran!</p>';
+  html += '<p class="muted">Zug ' + (idx + 1) + ' von ' + state.players.length + ' · Du siehst gleich nur den letzten Schritt.</p>';
+  html += '<button class="btn primary big-btn" id="btn-go">Los geht\'s</button>';
+  html += '</div>';
+  app.innerHTML = html;
+  $('#btn-go').addEventListener('click', function(){
+    renderInput();
+  });
+}
+
+function renderInput(){
+  screen = 'input';
+  var idx = state.index;
+  var total = state.players.length;
+  var name = state.players[idx];
+  var text = isTextStep(idx);
+  var prev = idx > 0 ? state.steps[idx - 1] : null;
+  var html = '';
+  html += '<div class="topbar"><span>Zug ' + (idx + 1) + ' / ' + total + '</span><span>' + esc(name) + '</span></div>';
+  html += '<div class="timer" id="timer"><div id="timer-fill"></div></div>';
+  html += '<div class="timer-row"><span id="timer-text">' + TURN_SECONDS + ' s</span><span>' + (text ? '✍️ Satz' : '🎨 Zeichnung') + '</span></div>';
+
+  if(text){
+    html += '<h2>' + (prev ? 'Beschreibe die Zeichnung' : 'Du fängst an') + '</h2>';
+    if(prev){
+      html += '<div class="card prev"><div class="card-label">Letzte Zeichnung:</div><img src="' + prev.value + '" alt="Letzte Zeichnung"></div>';
+    }else{
+      html += '<p class="muted">Schreib einen Satz – die nächste Person zeichnet ihn.</p>';
+    }
+    html += '<textarea id="text-input" rows="3" maxlength="200" placeholder="z. B. «Der Pinguin baut einen Schneemann aus Schokolade.»"></textarea>';
+  }else{
+    html += '<h2>Zeichne den Satz</h2>';
+    html += '<div class="card prev"><div class="card-label">Letzter Satz:</div><p class="quote">«' + esc(prev && prev.value ? prev.value : '(leer)') + '»</p></div>';
+    html += '<div class="toolbar">';
+    for(var c = 0; c < COLORS.length; c++){
+      var active = !tool.erase && tool.color === COLORS[c].value;
+      html += '<button type="button" class="swatch' + (active ? ' active' : '') + '" data-color="' + COLORS[c].value + '" style="background:' + COLORS[c].value + '" title="' + COLORS[c].name + '" aria-label="' + COLORS[c].name + '"></button>';
+    }
+    html += '<button type="button" class="tool-btn' + (tool.erase ? ' active' : '') + '" id="btn-erase">🧽 Radierer</button>';
+    html += '<button type="button" class="tool-btn" id="btn-undo">↩️ Rückgängig</button>';
+    html += '</div>';
+    html += '<div class="canvas-wrap"><canvas id="draw"></canvas></div>';
+  }
+
+  html += '<p class="hint" id="hint"></p>';
+  html += '<button class="btn primary big-btn" id="btn-next">' + (idx === total - 1 ? 'Fertig – Auflösung zeigen 🎉' : 'Weiter ➜') + '</button>';
+  app.innerHTML = html;
+
+  if(!text){
+    initCanvas();
+    bindToolbar();
+  }
+  $('#btn-next').addEventListener('click', function(){
+    if(text) submitText(false); else submitDraw(false);
+  });
+  startTimer();
+}
+
+function renderReveal(){
+  screen = 'reveal';
+  stopTimer();
+  var html = '';
+  html += '<h2>🎉 Auflösung</h2>';
+  html += '<p class="muted">So ist die Kette gelaufen – scroll nach unten:</p>';
+  var first = state.steps[0];
+  var last = state.steps[state.steps.length - 1];
+  html += '<div class="card compare">';
+  html += '<div><div class="card-label">Gestartet mit:</div><p class="quote">«' + esc(first && first.value ? first.value : '(leer)') + '»</p></div>';
+  if(last && last.type === 'text'){
+    html += '<div><div class="card-label">Am Ende kam raus:</div><p class="quote">«' + esc(last.value || '(leer)') + '»</p></div>';
+  }else{
+    html += '<p class="muted">Die Kette endet mit einer Zeichnung.</p>';
+  }
+  html += '</div>';
+  html += '<div class="chain">';
+  for(var i = 0; i < state.steps.length; i++){
+    var s = state.steps[i];
+    html += '<div class="card">';
+    html += '<div class="card-label">Schritt ' + (i + 1) + ' · ' + esc(state.players[i]) + ' · ' + (s.type === 'text' ? 'Satz' : 'Zeichnung') + '</div>';
+    if(s.type === 'text'){
+      html += '<p class="quote">«' + esc(s.value || '(leer)') + '»</p>';
+    }else{
+      html += '<img src="' + s.value + '" alt="Zeichnung von ' + esc(state.players[i]) + '">';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  html += '<button class="btn primary big-btn" id="btn-again">🔁 Nochmal spielen (gleiche Gruppe)</button>';
+  html += '<button class="btn ghost big-btn" id="btn-newgame">🆕 Neues Spiel</button>';
+  app.innerHTML = html;
+  $('#btn-again').addEventListener('click', function(){
+    state.steps = [];
+    state.index = 0;
+    save();
+    renderPass();
+  });
+  $('#btn-newgame').addEventListener('click', function(){
+    clearSave();
+    state = null;
+    draft = {count: draft.count, names: []};
+    renderStart();
+  });
+}
+
+function autoSubmit(){
+  if(screen !== 'input' || !state) return;
+  if(isTextStep(state.index)) submitText(true); else submitDraw(true);
+}
+
+function submitText(auto){
+  var input = $('#text-input');
+  var v = input ? input.value.trim() : '';
+  if(!auto && !v){
+    flashHint('Schreib zuerst einen Satz.');
+    return;
+  }
+  stopTimer();
+  state.steps.push({type: 'text', value: v});
+  state.index++;
+  save();
+  advance();
+}
+
+function submitDraw(auto){
+  if(!auto && strokes.length === 0){
+    flashHint('Zeichne zuerst etwas.');
+    return;
+  }
+  stopTimer();
+  var dataUrl;
+  try{
+    dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  }catch(e){
+    app.innerHTML = '<div class="error-card">Fehler: Die Zeichnung konnte nicht übernommen werden. Bitte versuche es erneut.</div>';
+    return;
+  }
+  state.steps.push({type: 'draw', value: dataUrl});
+  state.index++;
+  save();
+  advance();
+}
+
+function advance(){
+  if(state.index >= state.players.length){
+    renderReveal();
+  }else{
+    renderPass();
+  }
+}
+
+function pos(e){
+  var r = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) * (canvas.width / r.width),
+    y: (e.clientY - r.top) * (canvas.height / r.height)
+  };
+}
+
+function drawSegment(s, from){
+  var pts = s.points;
+  ctx.save();
+  ctx.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
+  ctx.strokeStyle = s.erase ? 'rgba(0,0,0,1)' : s.color;
+  ctx.lineWidth = s.size;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  if(pts.length === 1){
+    ctx.moveTo(pts[0].x, pts[0].y);
+    ctx.lineTo(pts[0].x + 0.01, pts[0].y + 0.01);
+  }else{
+    ctx.moveTo(pts[from].x, pts[from].y);
+    ctx.lineTo(pts[from + 1].x, pts[from + 1].y);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function redraw(){
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+  ctx.restore();
+  for(var i = 0; i < strokes.length; i++){
+    var s = strokes[i];
+    ctx.save();
+    ctx.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = s.erase ? 'rgba(0,0,0,1)' : s.color;
+    ctx.lineWidth = s.size;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(s.points[0].x, s.points[0].y);
+    for(var j = 1; j < s.points.length; j++){
+      ctx.lineTo(s.points[j].x, s.points[j].y);
+    }
+    if(s.points.length === 1){
+      ctx.lineTo(s.points[0].x + 0.01, s.points[0].y + 0.01);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function undoStroke(){
+  strokes.pop();
+  redraw();
+}
+
+function initCanvas(){
+  canvas = $('#draw');
+  if(!canvas){
+    app.innerHTML = '<div class="error-card">Fehler: Canvas wird von diesem Browser nicht unterstützt.</div>';
+    return;
+  }
+  ctx = canvas.getContext('2d');
+  if(!ctx){
+    app.innerHTML = '<div class="error-card">Fehler: Zeichenfläche (Canvas 2D) nicht verfügbar.</div>';
+    return;
+  }
+  canvas.width = CANVAS_W;
+  canvas.height = CANVAS_H;
+  strokes = [];
+  currentStroke = null;
+  redraw();
+  canvas.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+    currentStroke = {color: tool.color, erase: tool.erase, size: tool.erase ? 32 : 7, points: [pos(e)]};
+    strokes.push(currentStroke);
+    drawSegment(currentStroke, 0);
+  });
+  canvas.addEventListener('pointermove', function(e){
+    if(!currentStroke) return;
+    e.preventDefault();
+    var p = pos(e);
+    currentStroke.points.push(p);
+    drawSegment(currentStroke, currentStroke.points.length - 2);
+  });
+  function endStroke(){ currentStroke = null; }
+  canvas.addEventListener('pointerup', endStroke);
+  canvas.addEventListener('pointercancel', endStroke);
+}
+
+function bindToolbar(){
+  Array.prototype.forEach.call(document.querySelectorAll('.swatch'), function(b){
+    b.addEventListener('click', function(){
+      tool.color = b.getAttribute('data-color');
+      tool.erase = false;
+      Array.prototype.forEach.call(document.querySelectorAll('.swatch'), function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      $('#btn-erase').classList.remove('active');
+    });
+  });
+  $('#btn-erase').addEventListener('click', function(){
+    tool.erase = !tool.erase;
+    this.classList.toggle('active', tool.erase);
+    var swatches = document.querySelectorAll('.swatch');
+    Array.prototype.forEach.call(swatches, function(x){
+      x.classList.toggle('active', !tool.erase && x.getAttribute('data-color') === tool.color);
+    });
+  });
+  $('#btn-undo').addEventListener('click', undoStroke);
+}
+
+renderStart();
+
+})();
+</script>
 </body>
 </html>
