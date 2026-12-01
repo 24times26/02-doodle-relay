@@ -39,4 +39,5 @@ Den Inhalt von [`PROMPT.md`](PROMPT.md) in Claude, ChatGPT oder ein anderes Mode
 - Aktive Prompting-Zeit:
 - Von Hand korrigiert:
 - Bester Prompt:
+- Design von Tür 4 (Leave Now) und Tür 1 (Trocken-Fenster) übernommen: Zustandsfarbe über die ganze Fläche (die Uhr wird lauter: Papier → Kobalt → Messing → Zinnober → Rot), Uhr in Zuricc Display mit drehendem Rauten-Doppelpunkt, dicke Linien, Aktionen unten, Schrift Zuricc (SIL OFL, `fonts/`). Radierer malt jetzt mit Papierfarbe (vorher schwarze Löcher im JPEG)
 - Link: https://24times26.github.io/02-doodle-relay/
